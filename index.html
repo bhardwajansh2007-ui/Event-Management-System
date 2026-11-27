@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EventHub | Modern Event Management & Ticketing Platform</title>
+  <meta name="description" content="Discover, host, and manage world-class events, conferences, workshops, and concerts seamlessly." />
+  
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="dark">
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Navigation Bar -->
+  <header class="navbar-wrapper">
+    <div class="navbar container">
+      <div class="nav-brand">
+        <a href="#" class="brand-logo" onclick="app.switchView('explore'); return false;">
+          <div class="logo-icon"><i class="fa-solid fa-calendar-check"></i></div>
+          <span>Event<span class="gradient-text">Hub</span></span>
+        </a>
+      </div>
+
+      <nav class="nav-links">
+        <button class="nav-item active" data-view="explore" onclick="app.switchView('explore')">
+          <i class="fa-solid fa-compass"></i> Explore Events
+        </button>
+        <button class="nav-item" data-view="my-tickets" onclick="app.switchView('my-tickets')">
+          <i class="fa-solid fa-ticket"></i> My Bookings <span id="myTicketsBadge" class="nav-badge">0</span>
+        </button>
+        <button class="nav-item" data-view="dashboard" onclick="app.switchView('dashboard')">
+          <i class="fa-solid fa-chart-line"></i> Organizer Hub
+        </button>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggleBtn" class="icon-btn" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <button class="btn btn-primary" onclick="app.openModal('createEventModal')">
+          <i class="fa-solid fa-plus"></i> <span>Host an Event</span>
+        </button>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open Mobile Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Areas -->
+  <main class="main-content">
+    
+    <!-- VIEW 1: EXPLORE EVENTS -->
+    <section id="viewExplore" class="view-section active">
+      <!-- Hero Section -->
+      <section class="hero-section">
+        <div class="hero-bg-glow"></div>
+        <div class="container hero-container">
+          <div class="hero-badge">
+            <span class="badge-pulse"></span> Discover 1,000+ Inspiring Gatherings
+          </div>
+          <h1 class="hero-title">Experience Moments <br />That <span class="gradient-text">Matter The Most</span></h1>
+          <p class="hero-subtitle">
+            From premier tech summits to musical festivals, workshops, and business networking — book verified passes and launch your own events effortlessly.
+          </p>
+
+          <!-- Search & Filter Bar -->
+          <div class="hero-search-box">
+            <div class="search-input-group">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="searchInput" placeholder="Search events, topics, or venues..." autocomplete="off" />
+              <button id="clearSearchBtn" class="clear-input-btn hidden" title="Clear search"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="search-divider"></div>
+            <div class="search-select-group">
+              <i class="fa-solid fa-layer-group"></i>
+              <select id="categoryFilter">
+                <option value="all">All Categories</option>
+                <option value="Technology">Technology & AI</option>
+                <option value="Music">Music & Concerts</option>
+                <option value="Business">Business & Startups</option>
+                <option value="Design">Design & Arts</option>
+                <option value="Sports">Sports & Fitness</option>
+                <option value="Workshop">Workshops & Education</option>
+              </select>
+            </div>
+            <div class="search-divider"></div>
+            <div class="search-select-group">
+              <i class="fa-solid fa-calendar-days"></i>
+              <select id="dateFilter">
+                <option value="all">Any Date</option>
+                <option value="today">Today</option>
+                <option value="this-weekend">This Weekend</option>
+                <option value="upcoming">Upcoming Month</option>
+              </select>
+            </div>
+            <button class="btn btn-primary search-btn" onclick="app.applyFilters()">
+              <span>Find Events</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+
+          <!-- Quick Metrics Bar -->
+          <div class="hero-quick-stats">
+            <div class="quick-stat-item">
+              <strong>50,000+</strong>
+              <span>Tickets Issued</span>
+            </div>
+            <div class="quick-stat-item">
+              <strong>98.9%</strong>
+              <span>Positive Reviews</span>
+            </div>
+            <div class="quick-stat-item">
+              <strong>400+</strong>
+              <span>Verified Organizers</span>
+            </div>
+            <div class="quick-stat-item">
+              <strong>Instant</strong>
+              <span>QR Code Verification</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Explore Section & Category Chips -->
+      <section class="events-section container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Featured & Upcoming Events</h2>
+            <p class="section-desc">Hand-picked experiences across trending categories</p>
+          </div>
+          <div class="controls-row">
+            <div class="sort-wrapper">
+              <label for="sortBySelect"><i class="fa-solid fa-arrow-down-short-wide"></i> Sort:</label>
+              <select id="sortBySelect" onchange="app.applyFilters()">
+                <option value="date-asc">Date: Soonest First</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="popular">Most Popular</option>
+              </select>
+            </div>
+            <div class="filter-pill-group">
+              <button class="filter-pill active" data-cat="all" onclick="app.setCategoryPill('all')">All</button>
+              <button class="filter-pill" data-cat="Technology" onclick="app.setCategoryPill('Technology')">Technology</button>
+              <button class="filter-pill" data-cat="Music" onclick="app.setCategoryPill('Music')">Music</button>
+              <button class="filter-pill" data-cat="Business" onclick="app.setCategoryPill('Business')">Business</button>
+              <button class="filter-pill" data-cat="Design" onclick="app.setCategoryPill('Design')">Design</button>
+              <button class="filter-pill" data-cat="Workshop" onclick="app.setCategoryPill('Workshop')">Workshops</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Secondary Filters bar (Price tier, Free events) -->
+        <div class="sub-filter-bar">
+          <div class="active-results-count">
+            Showing <span id="eventCountDisplay">0</span> events
+          </div>
+          <div class="filter-actions-right">
+            <label class="toggle-control">
+              <input type="checkbox" id="freeOnlyToggle" onchange="app.applyFilters()" />
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Free Events Only</span>
+            </label>
+            <button class="btn btn-sm btn-outline" onclick="app.resetFilters()">
+              <i class="fa-solid fa-rotate-left"></i> Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Events Grid -->
+        <div id="eventsGrid" class="events-grid">
+          <!-- Dynamically populated via JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="noEventsState" class="empty-state hidden">
+          <div class="empty-icon"><i class="fa-solid fa-calendar-xmark"></i></div>
+          <h3>No matching events found</h3>
+          <p>Try modifying your search keywords or relaxing category and date filters.</p>
+          <button class="btn btn-outline" onclick="app.resetFilters()">Clear All Filters</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- VIEW 2: MY TICKETS / BOOKINGS -->
+    <section id="viewMyTickets" class="view-section">
+      <div class="container my-tickets-container">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">My Registered Events</h1>
+            <p class="page-subtitle">Access your digital entry tickets, QR passes, and event agendas</p>
+          </div>
+          <button class="btn btn-outline" onclick="app.switchView('explore')">
+            <i class="fa-solid fa-arrow-left"></i> Discover More Events
+          </button>
+        </div>
+
+        <div id="ticketsList" class="tickets-grid">
+          <!-- Booked tickets rendered via JS -->
+        </div>
+
+        <div id="noTicketsState" class="empty-state hidden">
+          <div class="empty-icon"><i class="fa-solid fa-ticket-simple"></i></div>
+          <h3>No event tickets yet</h3>
+          <p>You haven't reserved or registered for any events yet. Explore upcoming gatherings and get your pass!</p>
+          <button class="btn btn-primary" onclick="app.switchView('explore')">Browse Events</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ORGANIZER DASHBOARD -->
+    <section id="viewDashboard" class="view-section">
+      <div class="container dashboard-container">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Organizer Control Center</h1>
+            <p class="page-subtitle">Manage listings, analyze ticket sales, track revenue, and monitor capacity</p>
+          </div>
+          <div class="page-header-actions">
+            <button class="btn btn-outline" onclick="app.resetToSampleData()" title="Reset to sample data">
+              <i class="fa-solid fa-arrows-rotate"></i> Reset Sample Data
+            </button>
+            <button class="btn btn-primary" onclick="app.openModal('createEventModal')">
+              <i class="fa-solid fa-plus"></i> New Event
+            </button>
+          </div>
+        </div>
+
+        <!-- Metric KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon icon-purple"><i class="fa-solid fa-calendar-star"></i></div>
+            <div class="kpi-content">
+              <span class="kpi-label">Active Events</span>
+              <h2 id="kpiActiveEvents" class="kpi-value">0</h2>
+              <span class="kpi-trend positive"><i class="fa-solid fa-arrow-up"></i> Live on platform</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon icon-blue"><i class="fa-solid fa-users"></i></div>
+            <div class="kpi-content">
+              <span class="kpi-label">Total Attendees</span>
+              <h2 id="kpiAttendees" class="kpi-value">0</h2>
+              <span class="kpi-trend positive"><i class="fa-solid fa-circle-check"></i> Confirmed bookings</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon icon-emerald"><i class="fa-solid fa-money-bill-wave"></i></div>
+            <div class="kpi-content">
+              <span class="kpi-label">Gross Ticket Sales</span>
+              <h2 id="kpiRevenue" class="kpi-value">$0</h2>
+              <span class="kpi-trend positive"><i class="fa-solid fa-chart-line"></i> Total calculated</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon icon-amber"><i class="fa-solid fa-gauge-high"></i></div>
+            <div class="kpi-content">
+              <span class="kpi-label">Avg. Fill Capacity</span>
+              <h2 id="kpiFillRate" class="kpi-value">0%</h2>
+              <span class="kpi-trend neutral"><i class="fa-solid fa-chart-pie"></i> Seat occupancy</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Breakdown & Charts -->
+        <div class="dashboard-analytics-row">
+          <div class="analytics-card flex-2">
+            <div class="analytics-header">
+              <h3><i class="fa-solid fa-chart-simple"></i> Ticket Sales by Category</h3>
+              <span class="badge-subtle">Real-time</span>
+            </div>
+            <div id="categoryChartContainer" class="category-bars-wrapper">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <div class="analytics-card flex-1">
+            <div class="analytics-header">
+              <h3><i class="fa-solid fa-bolt"></i> Quick Actions</h3>
+            </div>
+            <div class="quick-action-list">
+              <button class="quick-action-btn" onclick="app.openModal('createEventModal')">
+                <i class="fa-solid fa-calendar-plus"></i>
+                <div>
+                  <strong>Create New Event</strong>
+                  <span>Publish and start selling tickets</span>
+                </div>
+              </button>
+              <button class="quick-action-btn" onclick="app.switchView('my-tickets')">
+                <i class="fa-solid fa-qrcode"></i>
+                <div>
+                  <strong>Ticket Passes</strong>
+                  <span>Verify or preview attendee passes</span>
+                </div>
+              </button>
+              <button class="quick-action-btn" onclick="app.exportEventsJSON()">
+                <i class="fa-solid fa-file-export"></i>
+                <div>
+                  <strong>Export Events Data</strong>
+                  <span>Download backup JSON records</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Manage Events Table -->
+        <div class="table-card">
+          <div class="table-card-header">
+            <h3><i class="fa-solid fa-list-check"></i> Manage Event Inventory</h3>
+            <div class="table-actions">
+              <input type="text" id="dashboardSearch" placeholder="Filter table..." oninput="app.filterDashboardTable()" />
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Event Name</th>
+                  <th>Category</th>
+                  <th>Date & Time</th>
+                  <th>Venue</th>
+                  <th>Price</th>
+                  <th>Occupancy</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardEventsTableBody">
+                <!-- Rows injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- MODAL 1: EVENT DETAILS MODAL -->
+  <div id="eventDetailModal" class="modal-backdrop">
+    <div class="modal-dialog modal-lg">
+      <button class="modal-close-btn" onclick="app.closeModal('eventDetailModal')">&times;</button>
+      <div id="eventDetailContent">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: TICKET BOOKING MODAL -->
+  <div id="ticketBookingModal" class="modal-backdrop">
+    <div class="modal-dialog modal-md">
+      <button class="modal-close-btn" onclick="app.closeModal('ticketBookingModal')">&times;</button>
+      <div class="modal-header">
+        <h3 id="bookingEventTitle">Reserve Tickets</h3>
+        <p class="modal-subtitle">Secure your registration in seconds</p>
+      </div>
+      <form id="bookingForm" onsubmit="app.handleBookingSubmit(event)">
+        <input type="hidden" id="bookingEventId" />
+        
+        <!-- Ticket Tier Selector -->
+        <div class="form-group">
+          <label>Select Ticket Tier</label>
+          <div class="tier-options-grid" id="bookingTierOptions">
+            <!-- Tiers injected via JS -->
+          </div>
+        </div>
+
+        <!-- Quantity Selector -->
+        <div class="form-group">
+          <label for="bookingQty">Quantity (Tickets)</label>
+          <div class="quantity-stepper">
+            <button type="button" class="stepper-btn" onclick="app.changeBookingQty(-1)">-</button>
+            <input type="number" id="bookingQty" value="1" min="1" max="10" readonly />
+            <button type="button" class="stepper-btn" onclick="app.changeBookingQty(1)">+</button>
+          </div>
+        </div>
+
+        <!-- Attendee Information -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="bookingName">Full Name *</label>
+            <input type="text" id="bookingName" required placeholder="e.g. Sarah Jenkins" />
+          </div>
+          <div class="form-group">
+            <label for="bookingEmail">Email Address *</label>
+            <input type="email" id="bookingEmail" required placeholder="sarah@example.com" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="bookingPhone">Phone Number</label>
+            <input type="tel" id="bookingPhone" placeholder="+1 (555) 000-1234" />
+          </div>
+          <div class="form-group">
+            <label for="bookingCompany">Organization / Title (Optional)</label>
+            <input type="text" id="bookingCompany" placeholder="e.g. Acme Corp" />
+          </div>
+        </div>
+
+        <!-- Pricing Summary Box -->
+        <div class="booking-summary-box">
+          <div class="summary-line">
+            <span>Ticket Price</span>
+            <span id="summaryUnitPrice">$0.00</span>
+          </div>
+          <div class="summary-line">
+            <span>Service & Processing Fee</span>
+            <span class="text-success">FREE</span>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-line summary-total">
+            <strong>Total Amount:</strong>
+            <strong id="summaryTotalPrice" class="gradient-text">$0.00</strong>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="app.closeModal('ticketBookingModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="confirmBookingBtn">
+            <i class="fa-solid fa-lock"></i> Confirm & Generate Ticket
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: DIGITAL TICKET / PASS MODAL -->
+  <div id="ticketPassModal" class="modal-backdrop">
+    <div class="modal-dialog modal-md ticket-pass-dialog">
+      <button class="modal-close-btn" onclick="app.closeModal('ticketPassModal')">&times;</button>
+      <div id="ticketPassContent">
+        <!-- Rendered dynamically -->
+      </div>
+      <div class="ticket-modal-actions">
+        <button class="btn btn-outline" onclick="window.print()">
+          <i class="fa-solid fa-print"></i> Print Ticket
+        </button>
+        <button class="btn btn-primary" onclick="app.closeModal('ticketPassModal')">
+          <i class="fa-solid fa-check"></i> Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: CREATE / EDIT EVENT MODAL -->
+  <div id="createEventModal" class="modal-backdrop">
+    <div class="modal-dialog modal-lg">
+      <button class="modal-close-btn" onclick="app.closeModal('createEventModal')">&times;</button>
+      <div class="modal-header">
+        <h3 id="createEventModalTitle">Host a New Event</h3>
+        <p class="modal-subtitle">Publish your event to thousands of attendees</p>
+      </div>
+      <form id="createEventForm" onsubmit="app.handleCreateEventSubmit(event)">
+        <input type="hidden" id="editEventId" value="" />
+
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label for="eventFormTitle">Event Title *</label>
+            <input type="text" id="eventFormTitle" required placeholder="e.g. Global Tech Summit 2026" />
+          </div>
+          <div class="form-group flex-1">
+            <label for="eventFormCategory">Category *</label>
+            <select id="eventFormCategory" required>
+              <option value="Technology">Technology & AI</option>
+              <option value="Music">Music & Concerts</option>
+              <option value="Business">Business & Startups</option>
+              <option value="Design">Design & Arts</option>
+              <option value="Sports">Sports & Fitness</option>
+              <option value="Workshop">Workshops & Education</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="eventFormDate">Event Date *</label>
+            <input type="date" id="eventFormDate" required />
+          </div>
+          <div class="form-group">
+            <label for="eventFormTime">Start Time *</label>
+            <input type="time" id="eventFormTime" required />
+          </div>
+          <div class="form-group">
+            <label for="eventFormDuration">Duration</label>
+            <input type="text" id="eventFormDuration" placeholder="e.g. 3 Hours or 2 Days" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label for="eventFormLocation">Venue / Location *</label>
+            <input type="text" id="eventFormLocation" required placeholder="e.g. Moscone Convention Center, San Francisco" />
+          </div>
+          <div class="form-group flex-1">
+            <label for="eventFormType">Format</label>
+            <select id="eventFormType">
+              <option value="In-Person">In-Person</option>
+              <option value="Online / Hybrid">Online / Hybrid</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="eventFormPrice">Base Ticket Price ($) *</label>
+            <input type="number" id="eventFormPrice" min="0" step="1" required placeholder="0 for Free" />
+          </div>
+          <div class="form-group">
+            <label for="eventFormVipPrice">VIP Ticket Price ($)</label>
+            <input type="number" id="eventFormVipPrice" min="0" step="1" placeholder="Optional VIP tier" />
+          </div>
+          <div class="form-group">
+            <label for="eventFormCapacity">Total Capacity *</label>
+            <input type="number" id="eventFormCapacity" min="10" required placeholder="e.g. 500" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="eventFormImage">Cover Image URL</label>
+          <div class="image-input-helper">
+            <input type="url" id="eventFormImage" placeholder="https://images.unsplash.com/..." />
+            <button type="button" class="btn btn-sm btn-outline" onclick="app.setSampleImage()">Use Preset Image</button>
+          </div>
+          <small class="helper-text">Leave blank to use an auto-assigned high-resolution theme image.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="eventFormDescription">Description & About The Event *</label>
+          <textarea id="eventFormDescription" rows="4" required placeholder="Detail the agenda, speakers, who should attend, and what will be experienced..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="eventFormOrganizer">Organizer Name</label>
+            <input type="text" id="eventFormOrganizer" placeholder="e.g. Apex Innovation Labs" />
+          </div>
+          <div class="form-group">
+            <label for="eventFormOrganizerContact">Organizer Email</label>
+            <input type="email" id="eventFormOrganizerContact" placeholder="events@apexlabs.org" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="app.closeModal('createEventModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveEventSubmitBtn">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Publish Event
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="container footer-container">
+      <div class="footer-col">
+        <div class="brand-logo footer-logo">
+          <div class="logo-icon"><i class="fa-solid fa-calendar-check"></i></div>
+          <span>Event<span class="gradient-text">Hub</span></span>
+        </div>
+        <p class="footer-desc">
+          Empowering communities and creators to gather, celebrate, learn, and grow through seamless event management.
+        </p>
+        <div class="footer-socials">
+          <a href="#" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+          <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+          <a href="#" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+          <a href="#" aria-label="Discord"><i class="fa-brands fa-discord"></i></a>
+        </div>
+      </div>
+      
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#" onclick="app.switchView('explore'); app.setCategoryPill('Technology'); return false;">Technology Summits</a></li>
+          <li><a href="#" onclick="app.switchView('explore'); app.setCategoryPill('Music'); return false;">Music Festivals</a></li>
+          <li><a href="#" onclick="app.switchView('explore'); app.setCategoryPill('Business'); return false;">Business Conclaves</a></li>
+          <li><a href="#" onclick="app.switchView('explore'); app.setCategoryPill('Workshop'); return false;">Design Workshops</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Organizers</h4>
+        <ul>
+          <li><a href="#" onclick="app.openModal('createEventModal'); return false;">Host an Event</a></li>
+          <li><a href="#" onclick="app.switchView('dashboard'); return false;">Organizer Dashboard</a></li>
+          <li><a href="#" onclick="app.exportEventsJSON(); return false;">Export Data</a></li>
+          <li><a href="#" onclick="app.resetToSampleData(); return false;">Demo Reset</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Stay Updated</h4>
+        <p>Subscribe for early access passes and curated weekend guides.</p>
+        <form class="newsletter-form" onsubmit="app.handleNewsletter(event)">
+          <input type="email" placeholder="Enter your email" required />
+          <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-paper-plane"></i></button>
+        </form>
+      </div>
+    </div>
+    
+    <div class="footer-bottom container">
+      <p>&copy; 2026 EventHub Inc. All rights reserved. Built with HTML5, CSS3 & JavaScript.</p>
+      <div class="footer-bottom-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Security</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
